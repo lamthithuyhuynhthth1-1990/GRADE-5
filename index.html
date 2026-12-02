@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IOE Numbers Grade 5</title>
+<style>
+body{font-family:Arial;background:#eaf3ff;margin:0;color:#20345c}
+header{background:#2457a6;color:white;text-align:center;padding:22px}
+h1{margin:0;font-size:28px}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
+h2{color:#2457a6}
+button{background:#2457a6;color:white;border:0;border-radius:10px;padding:11px 16px;margin:5px;cursor:pointer;font-size:16px}
+button:hover{background:#17345f}
+.number{display:inline-block;background:#edf4ff;padding:13px;margin:5px;border-radius:10px;text-align:center;min-width:85px}
+.number b{display:block;font-size:25px;color:#2457a6}
+input{padding:12px;border:2px solid #aac5e9;border-radius:9px;font-size:17px;max-width:90%;margin:8px}
+.option{display:block;width:100%;text-align:left;background:#edf4ff;color:#20345c;margin:8px 0}
+#feedback{font-weight:bold;min-height:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔢 IOE NUMBERS – GRADE 5</h1>
+<p>Learn – Listen – Practise – Win!</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>📘 PART 1: LEARN NUMBERS</h2>
+<p>Click Listen to hear the pronunciation.</p>
+<div id="numbers"></div>
+</div>
+
+<div class="card">
+<h2>🎧 PART 2: LISTENING</h2>
+<p>Listen and choose the correct number.</p>
+<button onclick="playNumber()">🔊 Listen</button>
+<div id="listenOptions"></div>
+<p id="listenFeedback"></p>
+<button onclick="newListening()">Next question ➜</button>
+</div>
+
+<div class="card">
+<h2>🎯 PART 3: IOE CHALLENGE</h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="feedback"></p>
+<p id="score">Score: 0</p>
+<button onclick="nextQuestion()">Next ➜</button>
+</div>
+
+<div class="card">
+<h2>✍️ PART 4: SPELL THE NUMBER</h2>
+<p id="spellQuestion"></p>
+<input id="answer" placeholder="Write your answer...">
+<br>
+<button onclick="checkAnswer()">Check</button>
+<button onclick="newSpell()">New number</button>
+<p id="spellFeedback"></p>
+</div>
+
+<div class="card">
+<h2>⭐ REMEMBER!</h2>
+<p>13 – thirteen | 30 – thirty</p>
+<p>14 – fourteen | 40 – forty</p>
+<p>15 – fifteen | 50 – fifty</p>
+<p>16 – sixteen | 60 – sixty</p>
+<p>17 – seventeen | 70 – seventy</p>
+<p>18 – eighteen | 80 – eighty</p>
+<p>19 – nineteen | 90 – ninety</p>
+</div>
+
+</main>
+
+<script>
+const words={
+1:"one",2:"two",3:"three",4:"four",5:"five",
+6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
+11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",
+15:"fifteen",16:"sixteen",17:"seventeen",
+18:"eighteen",19:"nineteen",20:"twenty",
+30:"thirty",40:"forty",50:"fifty",60:"sixty",
+70:"seventy",80:"eighty",90:"ninety",100:"one hundred"
+};
+
+function speak(text){
+if(!window.speechSynthesis){
+alert("Speech is not supported in this browser.");
+return;
+}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(text);
+u.lang="en-US";
+u.rate=0.8;
+speechSynthesis.speak(u);
+}
+
+let grid=document.getElementById("numbers");
+for(let i=1;i<=20;i++){
+grid.innerHTML+=`
+<div class="number">
+<b>${i}</b>${words[i]}
+<br><button onclick="speak('${words[i]}')">🔊 Listen</button>
+</div>`;
+}
+
+const questions=[
+["How do you spell 13?",["thirty","thirteen","three","threeteen"],"thirteen"],
+["What number is forty-five?",["54","45","405","450"],"45"],
+["Choose the correct spelling of 40.",["fourty","forty","fourteen","fourtyy"],"forty"],
+["What comes after seventy-nine?",["eighty","seventy","ninety","sixty"],"eighty"],
+["How do you spell 18?",["eighty","eighteen","eightteen","eight"],"eighteen"],
+["What number is one hundred?",["10","100","1000","110"],"100"],
+["Choose the correct spelling of 50.",["fivety","fifty","fifteen","five"],"fifty"],
+["What number is twenty-five?",["52","25","205","250"],"25"],
+["How do you spell 90?",["ninty","ninety","nineteen","nine"],"ninety"],
+["What number is sixty-two?",["26","62","602","620"],"62"]
+];
+
+let qIndex=0,score=0;
+function showQuestion(){
+let q=questions[qIndex];
+document.getElementById("question").innerText=q[0];
+let box=document.getElementById("options");
+box.innerHTML="";
+document.getElementById("feedback").innerText="";
+q[1].forEach(o=>{
+let b=document.createElement("button");
+b.className="option";
+b.innerText=o;
+b.onclick=()=>{
+if(box.dataset.done)return;
+box.dataset.done="yes";
+if(o===q[2]){
+score++;
+document.getElementById("feedback").innerText="✓ Excellent! Correct!";
+}else{
+document.getElementById("feedback").innerText="✗ Correct answer: "+q[2];
+}
+document.getElementById("score").innerText="Score: "+score;
+};
+box.appendChild(b);
+});
+delete box.dataset.done;
+}
+function nextQuestion(){
+qIndex=(qIndex+1)%questions.length;
+showQuestion();
+}
+showQuestion();
+
+let listenNum=13;
+function newListening(){
+let list=[13,14,15,16,17,18,19,20,30,40,50,60,70,80,90];
+listenNum=list[Math.floor(Math.random()*list.length)];
+let opts=new Set([listenNum]);
+while(opts.size<4)opts.add(list[Math.floor(Math.random()*list.length)]);
+let box=document.getElementById("listenOptions");
+box.innerHTML="";
+document.getElementById("listenFeedback").innerText="";
+[...opts].sort(()=>Math.random()-.5).forEach(n=>{
+let b=document.createElement("button");
+b.className="option";
+b.innerText=n;
+b.onclick=()=>{
+document.getElementById("listenFeedback").innerText=
+n===listenNum?"✓ Correct!":"✗ The answer is "+listenNum;
+};
+box.appendChild(b);
+});
+}
+function playNumber(){
+speak(words[listenNum]||String(listenNum));
+}
+newListening();
+
+let spellNum=13;
+function newSpell(){
+let list=[13,14,15,16,17,18,19,20,30,40,50,60,70,80,90,100];
+spellNum=list[Math.floor(Math.random()*list.length)];
+document.getElementById("spellQuestion").innerText=
+"Write this number in English: "+spellNum;
+document.getElementById("answer").value="";
+document.getElementById("spellFeedback").innerText="";
+}
+function checkAnswer(){
+let a=document.getElementById("answer").value.trim().toLowerCase();
+let correct=words[spellNum];
+document.getElementById("spellFeedback").innerText=
+a===correct?"✓ Excellent!":"✗ Correct answer: "+correct;
+}
+newSpell();
+</script>
+</body>
+</html>
