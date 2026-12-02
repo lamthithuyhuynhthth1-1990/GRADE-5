@@ -88,18 +88,62 @@ const words={
 70:"seventy",80:"eighty",90:"ninety",100:"one hundred"
 };
 
-function speak(text){
-if(!window.speechSynthesis){
-alert("Speech is not supported in this browser.");
-return;
-}
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(text);
-u.lang="en-US";
-u.rate=0.8;
-speechSynthesis.speak(u);
+
+function numberToWords(n) {
+    const ones = [
+        "zero", "one", "two", "three", "four",
+        "five", "six", "seven", "eight", "nine"
+    ];
+
+    const teens = [
+        "ten", "eleven", "twelve", "thirteen", "fourteen",
+        "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"
+    ];
+
+    const tens = [
+        "", "", "twenty", "thirty", "forty",
+        "fifty", "sixty", "seventy", "eighty", "ninety"
+    ];
+
+    if (n < 10) return ones[n];
+    if (n < 20) return teens[n - 10];
+    if (n < 100) {
+        return tens[Math.floor(n / 10)] +
+            (n % 10 ? " " + ones[n % 10] : "");
+    }
+    if (n === 100) return "one hundred";
+
+    return "";
 }
 
+let currentAudio = null;
+
+function speak(text) {
+    const n = Number(text);
+    let word;
+
+    if (Number.isInteger(n) && n >= 1 && n <= 100) {
+        word = numberToWords(n);
+    } else {
+        word = String(text).trim().toLowerCase();
+    }
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+    }
+
+    const url =
+        "https://translate.google.com/translate_tts" +
+        "?ie=UTF-8&client=tw-ob&tl=en-US&q=" +
+        encodeURIComponent(word);
+
+    currentAudio = new Audio(url);
+
+    currentAudio.play().catch(() => {
+        alert("Cannot play audio. Please check your Internet connection.");
+    });
+}
 let grid=document.getElementById("numbers");
 for(let i=1;i<=20;i++){
 grid.innerHTML+=`
